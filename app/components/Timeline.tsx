@@ -4,50 +4,79 @@ import { useEffect, useRef, useState } from "react";
 import TimelineItem from "./TimelineItem";
 import { timelineData } from "../data/timelineData";
 
+const phaseCount = timelineData.length;
+const stepCount = timelineData.reduce((n, p) => n + p.steps.length, 0);
+
 export default function Timeline() {
-  const [visibleItems, setVisibleItems] = useState<number[]>([]);
+  const [visible, setVisible] = useState<Set<number>>(new Set());
   const itemsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          const index = itemsRef.current.indexOf(entry.target as HTMLDivElement);
-          if (entry.isIntersecting && !visibleItems.includes(index)) {
-            setVisibleItems((prev) => [...prev, index]);
-          }
+        setVisible((prev) => {
+          const next = new Set(prev);
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const i = itemsRef.current.indexOf(entry.target as HTMLDivElement);
+              if (i !== -1) next.add(i);
+            }
+          });
+          return next;
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
     );
 
-    itemsRef.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
+    itemsRef.current.forEach((el) => el && observer.observe(el));
     return () => observer.disconnect();
-  }, [visibleItems]);
+  }, []);
 
   return (
-    <section id="timeline" className="relative py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      {/* Section Title */}
-      <div className="mb-32 text-center">
-        <h2 className="text-6xl lg:text-8xl font-900 text-[var(--text-primary)] mb-6 leading-[1.1]">
-          Le Parcours<br />
-          <span className="text-gradient">Complet</span>
-        </h2>
-        <p className="text-xl text-[var(--text-secondary)] font-light max-w-2xl mx-auto leading-relaxed">
-          7 phases essentielles pour transformer votre concept en dark kitchen opérationnelle
+    <section className="flex-1 max-w-5xl mx-auto w-full px-6 pb-24">
+      {/* Compact intro — context without stealing the first screen */}
+      <div className="pt-7 pb-6">
+        <p className="text-[11px] font-bold tracking-[0.18em] text-[var(--brand-deep)] dark:text-[var(--brand)] mb-2">
+          DE LA PRÉPARATION À L&apos;OUVERTURE
         </p>
+        <h1 className="text-[28px] sm:text-[34px] font-extrabold mb-2.5 max-w-2xl">
+          Lancer une dark kitchen, étape par étape.
+        </h1>
+        <p className="text-[14px] text-[var(--text-secondary)] max-w-xl leading-relaxed mb-3.5">
+          Chaque phase, sa durée réelle, qui fait quoi, et les pièges qui
+          décalent une ouverture.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--text-secondary)]">
+          <span>
+            <strong className="text-[var(--text-primary)] font-semibold">
+              {phaseCount}
+            </strong>{" "}
+            phases
+          </span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span>
+            <strong className="text-[var(--text-primary)] font-semibold">
+              {stepCount}
+            </strong>{" "}
+            jalons
+          </span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span>
+            <strong className="text-[var(--text-primary)] font-semibold">
+              2 à 12
+            </strong>{" "}
+            mois
+          </span>
+        </div>
       </div>
 
-      {/* Timeline Container */}
+      {/* Rail + phases */}
       <div className="relative">
-        {/* Vertical Line */}
-        <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-[#5BC8C8] via-[#3A8A96] to-transparent -translate-x-1/2 opacity-30 hidden lg:block" />
-
-        {/* Items */}
-        <div className="space-y-24">
+        <div
+          aria-hidden
+          className="absolute left-[19px] top-3 bottom-3 w-px bg-gradient-to-b from-[#1A4E58] via-[#D9A441] to-[#C0402F] opacity-30"
+        />
+        <div className="space-y-3">
           {timelineData.map((phase, index) => (
             <div
               key={phase.id}
@@ -55,13 +84,9 @@ export default function Timeline() {
                 itemsRef.current[index] = el;
               }}
               style={{
-                opacity: visibleItems.includes(index) ? 1 : 0,
-                transform: visibleItems.includes(index)
-                  ? `translateY(0) translateX(0)`
-                  : index % 2 === 0
-                    ? `translateY(60px) translateX(-40px)`
-                    : `translateY(60px) translateX(40px)`,
-                transition: `all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) ${index * 100}ms`,
+                opacity: visible.has(index) ? 1 : 0,
+                transform: visible.has(index) ? "none" : "translateY(14px)",
+                transition: `opacity .5s ease ${Math.min(index, 4) * 60}ms, transform .5s ease ${Math.min(index, 4) * 60}ms`,
               }}
             >
               <TimelineItem phase={phase} index={index} />

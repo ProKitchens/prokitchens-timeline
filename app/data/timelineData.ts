@@ -116,3 +116,19 @@ export const timelineData: Phase[] = [
     ],
   },
 ];
+
+/**
+ * Accent per phase, ramped cold → hot: planning is teal, opening day is
+ * terracotta. Index-aligned with timelineData. The dark variants are lightened
+ * so the early teals keep contrast on the espresso background.
+ */
+export const phaseAccents: { light: string; dark: string }[] = [
+  { light: "#1A4E58", dark: "#5FBFCB" },
+  { light: "#2E7C86", dark: "#6FCBD2" },
+  { light: "#4CA5A8", dark: "#7FD6D0" },
+  { light: "#7BA875", dark: "#A8CFA0" },
+  { light: "#C08A1E", dark: "#E8BE63" },
+  { light: "#C9713A", dark: "#F0A472" },
+  { light: "#C05437", dark: "#E88A6B" },
+  { light: "#B03426", dark: "#E27259" },
+];
